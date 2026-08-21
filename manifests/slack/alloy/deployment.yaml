@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slack-alloy
+  namespace: collectors
+  labels:
+    collector: slack
+    type: alloy
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: slack-alloy
+
+  template:
+    metadata:
+      labels:
+        app: slack-alloy
+        collector: slack
+        type: alloy
+
+    spec:
+      containers:
+        - name: alloy
+          image: grafana/alloy:v1.12.2
+          imagePullPolicy: IfNotPresent
+
+          args:
+            - run
+            - /etc/alloy/config.alloy
+            - --storage.path=/var/lib/alloy/data
+            - --disable-reporting
+            - --server.http.listen-addr=0.0.0.0:12345
+
+          ports:
+            - name: api
+              containerPort: 8080
+
+            - name: http
+              containerPort: 12345
+
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: 12345
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+
+            limits:
+              memory: "128Mi"
+              cpu: "500m"
+
+          volumeMounts:
+            - name: alloy-config
+              mountPath: /etc/alloy
+              readOnly: true
+
+      volumes:
+        - name: alloy-config
+          configMap:
+            name: slack-alloy-config

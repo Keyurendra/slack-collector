@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: slack-alloy
+  namespace: collectors
+  labels:
+    collector: slack
+    type: alloy
+
+spec:
+  selector:
+    app: slack-alloy
+
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+
+  type: ClusterIP

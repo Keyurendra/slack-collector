@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slack
+  namespace: collectors
+  labels:
+    collector: slack
+    type: slack
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: slack
+
+  template:
+    metadata:
+      labels:
+        app: slack
+        collector: slack
+        type: slack
+
+    spec:
+      containers:
+        - name: slack
+          image: ghcr.io/keyurendra/slack-collector:1.0
+          imagePullPolicy: IfNotPresent
+
+          env:
+            - name: SLACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: slack-credentials
+                  key: SLACK_TOKEN
+
+          envFrom:
+            - configMapRef:
+                name: slack-config
+
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: slack-data

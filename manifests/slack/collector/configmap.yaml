@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: slack-config
+  namespace: collectors
+  labels:
+    collector: slack
+    type: slack
+
+data:
+  SLACK_LOG_TYPE: "access"
+  SLACK_API_URL: "https://slack.com/api/team.accessLogs"
+
+  MAX_EVENTS_PER_PAGE: "100"
+  MAX_EVENTS_PER_POLL: "10000"
+  MAX_PAGES_PER_POLL: "100"
+
+  POLL_INTERVAL_SECONDS: "120"
+  OVERLAP_SECONDS: "120"
+
+  REQUEST_TIMEOUT_SECONDS: "30"
+
+  MAX_RETRIES: "5"
+
+  ALLOY_URL: "http://slack-alloy.collectors.svc.cluster.local:8080/loki/api/v1/raw"
+
+  CHECKPOINT_FILE: "data/checkpoint.json"
