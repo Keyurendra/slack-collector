@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loki
+  namespace: collectors
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: loki
+
+  template:
+    metadata:
+      labels:
+        app: loki
+
+    spec:
+      containers:
+        - name: loki
+          image: grafana/loki:3.5.0
+
+          args:
+            - "-config.file=/etc/loki/loki.yaml"
+
+          ports:
+            - name: http
+              containerPort: 3100
+
+          volumeMounts:
+            - name: config
+              mountPath: /etc/loki
+
+            - name: data
+              mountPath: /loki
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3100
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: 3100
+            initialDelaySeconds: 30
+            periodSeconds: 30
+
+      volumes:
+        - name: config
+          configMap:
+            name: loki-config
+
+        - name: data
+          persistentVolumeClaim:
+            claimName: loki-data
